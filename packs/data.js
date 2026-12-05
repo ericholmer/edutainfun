@@ -158,5 +158,8 @@ const JUNK = {
  cheese:"Beloved Cheeses of Our Nation: Pork-Ched-A-Rind",
  wagonette:"Vehicles of Tomorrow: Chebb Motors Wagonette",
  insurance:"Insurance Salesman of Indiana: Michael Molankowski",
- carpet:"Top Carpet Salesmen of the Midwest: Gary Trambini"
+ carpet:"Top Carpet Salesmen of the Midwest: Gary Trambini",
+ cheesesoda:"Beloved Cheeses of Our Nation: Creamy Brown Butter Cheese Soda",
+ sweetcheddar:"Beloved Cheeses of Our Nation: Sweet Cheddar",
+ moldygouda:"Beloved Cheeses of Our Nation: Moldy Gouda"
 };

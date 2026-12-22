@@ -77,11 +77,20 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 .fishbox.cele{position:relative;overflow:hidden;background:#fff7d6}
 .fishbox .rays{display:none}
 .fishbox.cele .rays{display:block;position:absolute;left:50%;top:50%;width:170%;aspect-ratio:1;transform:translate(-50%,-50%);background:#fff7d6 url(art/sunburst.webp) center/cover;animation:spin 16s linear infinite}
-.fishbox.cele img{position:relative;animation:pop .7s cubic-bezier(.2,1.5,.4,1) both, wig 1.1s ease-in-out .7s 2}
+.fishbox.cele .fishpic{position:relative;animation:pop .7s cubic-bezier(.2,1.5,.4,1) both}
+.fishbox canvas.fishpic{display:block;margin:0 auto;max-width:100%}
+.entry canvas.fishpic{display:block;max-width:100%}
+.measure{position:relative;padding:6px 0 27px;background:#fff;border:2px solid var(--ink);border-radius:6px;overflow:hidden}
+.measure img{height:auto;display:block}
+.measure i{position:absolute;bottom:0;height:22px;border-left:2px solid var(--ink);padding-left:4px;font-style:normal;font-size:13px;line-height:20px;color:var(--soft)}
+.measure::after{content:"";position:absolute;left:0;right:0;bottom:21px;border-top:2px solid var(--ink)}
+.badge{display:inline-flex;align-items:center;gap:6px;font-weight:700}
+.badge svg{width:26px;height:34px;flex:none}
+.badge.off{color:var(--soft);font-weight:400}
+.badge.off svg{filter:grayscale(1);opacity:.35}
 @keyframes spin{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
 @keyframes pop{0%{transform:translateY(130%) scale(.3) rotate(-25deg)}100%{transform:none}}
-@keyframes wig{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
-@media (prefers-reduced-motion:reduce){.fishbox.cele .rays,.fishbox.cele img{animation:none}}
+@media (prefers-reduced-motion:reduce){.fishbox.cele .rays,.fishbox.cele .fishpic{animation:none}}
 .choices{display:grid;gap:10px}
 .choices.wait{pointer-events:none}
 .choices .btn{text-align:left;font-size:20px}
@@ -197,6 +206,7 @@ bar.querySelectorAll(".eb-go").forEach(a=>{
     <button class="btn" id="doneBtn" type="button">I'm done fishing</button>
     <span class="lead">Or keep casting as long as you like.</span>
   </div>
+  <div class="row"><button class="btn small easyBtn" type="button" aria-pressed="false">Easy mode: off</button><span class="lead">Easy mode gives you calmer fish.</span></div>
 </section>
 
 <section class="view" id="v-water" aria-labelledby="waterH">
@@ -208,6 +218,8 @@ bar.querySelectorAll(".eb-go").forEach(a=>{
   <p class="say" id="say" aria-live="polite"></p>
   <div class="row">
     <button class="btn" id="backBtn" type="button">Pick a new spot</button>
+    <button class="btn" id="doneBtn2" type="button" hidden>I'm done fishing</button>
+    <button class="btn small easyBtn" type="button" aria-pressed="false">Easy mode: off</button>
     <button class="btn small" id="sndBtn" type="button" aria-pressed="true">Sound: on</button>
   </div>
 </section>
@@ -221,10 +233,11 @@ bar.querySelectorAll(".eb-go").forEach(a=>{
 </section>
 
 <section class="view" id="v-card" aria-labelledby="cardH">
-  <div class="row"><h2 id="cardH">Fish</h2><span class="tag">Lives here naturally</span></div>
+  <div class="row"><h2 id="cardH">Fish</h2><span class="tag">Lives here naturally</span><span class="badge" id="cardBadge" hidden></span></div>
   <div class="fishbox" id="cardFish"></div>
-  <div class="note"><p class="label">How to spot it</p><p id="cardTell"></p><p id="cardSize" class="lead"></p></div>
-  <div class="note"><p class="label">Why it was here</p><p id="cardWhy"></p><p id="cardTravel" class="lead"></p></div>
+  <div class="note"><p class="label">How to spot it</p><p id="cardTell"></p></div>
+  <div class="note"><p class="label">How big it was</p><p id="cardSize"></p><div class="measure" id="cardMeasure" style="margin-top:8px"></div><p id="cardBigger" class="lead" style="margin-top:8px"></p></div>
+  <div class="note"><p class="label">Why it was here</p><p id="cardWhy"></p><p id="cardDepth"></p><p id="cardTravel" class="lead"></p></div>
   <div class="note story"><p class="label">True story</p><p id="cardStory"></p></div>
   <div class="row"><button class="btn main" id="release" type="button">Let it go</button></div>
 </section>
@@ -249,7 +262,7 @@ bar.querySelectorAll(".eb-go").forEach(a=>{
 
 <footer>
   <p><b>For grown-ups.</b> This is a test build. Fish facts come from the Chesapeake Bay Program
-  <a href="https://www.chesapeakebay.net/discover/field-guide">Field Guide</a>. The fish paintings are by Duane Raver for the U.S. Fish and Wildlife Service. The scenes, map and boat were made with Adobe Firefly.
+  <a href="https://www.chesapeakebay.net/discover/field-guide">Field Guide</a>. Depth and size facts also come from the U.S. Fish and Wildlife Service, the U.S. Geological Survey, the Maryland Department of Natural Resources, the Illinois Department of Natural Resources, the University of Michigan's Animal Diversity Web, and a Virginia study of tagged striped bass. How hard a fish fights, how big its bubbles are, and how often a trophy bites are made up for the game. The fish paintings are by Duane Raver for the U.S. Fish and Wildlife Service. The scenes, map and boat were made with Adobe Firefly.
   There is no timer. A fish can get away, but there is always another one. A phone that can buzz will buzz on a bite. The Fish Log is saved on this device only.</p>
 </footer>
 </div>
@@ -259,28 +272,28 @@ bar.querySelectorAll(".eb-go").forEach(a=>{
 var FISH = {
   striper: {name:"Striped bass",
     tell:"Look for 7 or 8 dark stripes that run from head to tail.",
-    size:"Grown ones are 2 to 3 feet long.",
+    size:"Grown ones are 2 to 3 feet long. A few reach 6 feet!",
     travel:"Traveler. After laying eggs, many swim out to the ocean coast.",
     stories:["Most striped bass on the Atlantic coast start life here. Seven to nine out of every ten come to this Bay to lay their eggs.",
              "The striped bass is the state fish of Maryland. Many people there call it rockfish.",
              "The biggest striped bass on record weighed 125 pounds. It was caught off North Carolina in 1891."]},
   wperch: {name:"White perch",
     tell:"It is small and silver, with a dark back that rises like a hill. Its lines are faint, not bold.",
-    size:"Most are 7 to 10 inches long.",
+    size:"Most are 7 to 10 inches long. A few reach 19 inches.",
     travel:"Stays home. It spends its whole life in the Bay and its rivers.",
     stories:["The white perch is a close cousin of the striped bass.",
              "White perch are homebodies. Each river likely has its own group that stays near the stream where it hatched.",
              "A white perch can live up to 17 years."]},
   yperch: {name:"Yellow perch",
     tell:"Look for a golden yellow body with dark bands that run up and down. Its fins are reddish orange.",
-    size:"It grows to about 12 inches long.",
+    size:"Most are 12 inches or less. A few reach 16 inches.",
     travel:"Stays home. It lives in the Bay's rivers all year.",
     stories:["A mother yellow perch lays her eggs in long, jelly-like strands. They stick to water plants and sunken branches.",
              "Yellow perch are not fast swimmers. They cannot speed up quickly, so they often travel in groups called schools.",
              "A yellow perch can live up to 13 years."]},
   shad: {name:"American shad",
     tell:"Look for a thin silver body, a big dark spot on the shoulder, and a tail with a deep fork.",
-    size:"Most are 20 to 24 inches long.",
+    size:"Most are 20 to 24 inches long. A few reach 30 inches.",
     travel:"Traveler. It lives in the ocean and swims up rivers to lay eggs.",
     stories:["Shad grow up in the ocean. In spring, they swim back to the same river where they hatched.",
              "A mother shad can lay 100,000 to 600,000 eggs. The eggs drift downstream and hatch in 7 to 10 days.",
@@ -316,10 +329,89 @@ var WHY = {
          wperch:"White perch visit quiet freshwater streams."}
 };
 
+/* Where each fish waits in the water at each spot: 0 = the surface, 1 = the bottom.
+   Sourced: shad (river), white perch (channel by day, creek at night), striped bass (channel), yellow perch in bay grass, eels on the bottom.
+   The rest are spread out so that each depth is worth trying. */
+var BAND = {
+  river:{striper:[0.05,0.33], wperch:[0.36,0.56], shad:[0.60,0.80], yperch:[0.86,1]},
+  grass:{striper:[0.05,0.30], wperch:[0.34,0.56], yperch:[0.64,0.90], eel:[1,1]},
+  channel:{striper:[0.08,0.48], wperch:[0.62,0.95]},
+  creek:{wperch:[0.05,0.42], eel:[1,1]}
+};
+var DEPTH = {
+  river:{shad:"In one river study, most shad swam in the lower half of the water, but not on the bottom."},
+  channel:{wperch:"On summer days, grown white perch go down deep. At night they come up to shallow water.",
+           striper:"Scientists put tags on eight big striped bass near the mouth of the Bay. They spent most of their time in the top 33 feet of water."},
+  creek:{wperch:"On summer nights, grown white perch come up to shallow water. By day they go back down deep."}
+};
+var BIGGER = {
+  shad:"In one study, bigger shad swam deeper than smaller ones.",
+  wperch:"Older, bigger white perch go to deeper water.",
+  yperch:"Young yellow perch stay in shallower water than big ones.",
+  striper:"", eel:""
+};
+/* longest this game will give you: always under the longest size our sources list */
+var TROPHY = {striper:[38,50], wperch:[11,14], yperch:[13,15], shad:[25,28], eel:[50,58]};
+
 /* ---------- fish paintings (Duane Raver, U.S. Fish and Wildlife Service) ---------- */
 function fishSVG(id, alt){
   return '<img class="fishpic" src="fish/' + id + '.webp" alt="' + (alt || "The fish") + '" draggable="false">';
 }
+
+var FI = {};
+ORDER.forEach(function(k){ if(typeof Image === "undefined") return; var i = new Image(); i.onload = function(){ i.ok = true; }; i.src = "fish/" + k + ".webp"; FI[k] = i; });
+/* Make a painting move. It is cut into thin strips. "swim" turns the strips toward and away from you, "flop" bends the body.
+   The paint itself is never changed, so stripes, bars and spots stay exact. The paintings all face left. */
+var BUF = null;
+function drawFish(c, id, x, y, w, o){
+  var im = FI[id]; if(!im || !im.ok) return;
+  o = o || {};
+  var t = o.t || 0, h = w * im.height / im.width, flop = (o.flop || 0) * w, pad = Math.ceil(Math.abs(flop) + 2), q = o.q || 2;
+  if(!BUF) BUF = document.createElement("canvas");
+  var bw = Math.ceil((w + 4) * q), bh = Math.ceil((h + pad*2) * q);
+  BUF.width = bw; BUF.height = bh;
+  var b = BUF.getContext("2d"); b.setTransform(q,0,0,q,0,0);
+  var N = Math.max(20, Math.min(90, Math.round(w/3))), ws = [], tot = 0, i, u;
+  for(i=0;i<N;i++){ u = (i+0.5)/N; var sl = (o.swim || 0) * (0.15 + 0.85*u*u) * Math.cos(t*(o.rate || 7) - u*4.2); var ww = w/N * Math.sqrt(Math.max(0.1, 1 - sl*sl)); ws.push(ww); tot += ww; }
+  var px = 2 + (w - tot)/2, sw = im.width/N;
+  for(i=0;i<N;i++){
+    u = (i+0.5)/N; var k = 2*u - 1, dy = flop * (k*k - 0.33);
+    b.drawImage(im, i*sw, 0, sw, im.height, px, pad + dy, ws[i] + 0.5, h); px += ws[i];
+  }
+  if(o.shade){ b.globalCompositeOperation = "source-atop"; b.fillStyle = o.shade; b.fillRect(0, 0, w + 4, h + pad*2); }
+  c.save(); c.globalAlpha = o.alpha === undefined ? 1 : o.alpha; c.translate(x, y); if(o.rot) c.rotate(o.rot); if(o.flip) c.scale(-1, 1);
+  c.drawImage(BUF, -(w+4)/2, -(h/2 + pad), w + 4, h + pad*2); c.restore();
+}
+/* a moving fish on a card. mode "flop" settles down and stays still for the quiz; "swim" keeps going */
+var SWIM = [], swimOn = false;
+function liveFish(box, id, alt, mode){
+  var im = FI[id];
+  if(!im || !im.ok || reduce){ box.insertAdjacentHTML("beforeend", fishSVG(id, alt)); return; }
+  var c = document.createElement("canvas"); c.className = "fishpic"; c.setAttribute("role","img"); c.setAttribute("aria-label", alt || "The fish");
+  box.appendChild(c);
+  SWIM.push({c:c, id:id, mode:mode, t:Math.random()*3, age:0, last:0});
+  if(!swimOn){ swimOn = true; requestAnimationFrame(swimTick); }
+}
+function swimTick(ts){
+  SWIM = SWIM.filter(function(f){ return document.body.contains(f.c) && !f.stop; });
+  if(!SWIM.length){ swimOn = false; return; }
+  SWIM.forEach(function(f){
+    var bw = f.c.parentNode.clientWidth; if(!bw) return;
+    var im = FI[f.id], dt = f.last ? Math.min(0.05, (ts - f.last)/1000) : 0.016; f.last = ts; f.t += dt; f.age += dt;
+    if(!f.w){
+      var st = getComputedStyle(f.c.parentNode); bw -= parseFloat(st.paddingLeft) + parseFloat(st.paddingRight);
+      var maxH = f.mode === "log" ? 120 : 220; f.w = Math.min(bw, maxH * im.width / im.height); f.h = f.w * im.height / im.width * (f.mode === "flop" ? 1.12 : 1);
+      var d = Math.min(window.devicePixelRatio || 1, 2); f.c.width = Math.round(f.w*d); f.c.height = Math.round(f.h*d); f.c.style.width = f.w + "px"; f.c.style.height = f.h + "px"; f.d = d;
+    }
+    var c = f.c.getContext("2d"); c.setTransform(f.d,0,0,f.d,0,0); c.clearRect(0,0,f.w,f.h);
+    if(f.mode === "flop"){
+      var a = f.age < 2.6 ? Math.pow(1 - f.age/2.6, 1.3) : 0;
+      drawFish(c, f.id, f.w/2, f.h/2, f.w*0.98, {flop:0.10*a*Math.sin(f.age*17), q:f.d}); if(!a) f.stop = true;
+    } else drawFish(c, f.id, f.w/2, f.h/2, f.w*0.98, {swim:0.62, t:f.t, rate:f.mode === "log" ? 4 : 5, q:f.d});
+  });
+  requestAnimationFrame(swimTick);
+}
+var RIBBON = '<svg viewBox="0 0 26 34" aria-hidden="true"><path d="M7 17L3 33l6-3 3 4 3-15zM19 17l4 16-6-3-3 4-3-15z" fill="#8c1a5e"/><circle cx="13" cy="12" r="11.5" fill="#a81f72"/><circle cx="13" cy="12" r="8" fill="#f4c430"/><path d="M13 6.4l1.7 3.5 3.8.5-2.8 2.7.7 3.8-3.4-1.8-3.4 1.8.7-3.8-2.8-2.7 3.8-.5z" fill="#fff"/></svg>';
 
 /* ---------- state ---------- */
 var KEY = "gf-ches-v1";
@@ -387,11 +479,22 @@ var RANGE = {striper:[24,36], wperch:[7,10], yperch:[7,12], shad:[20,24], eel:[2
 var CLASS = {
   small: {str:0.7,  run:[0.8,1.4], rest:[1.7,2.5], start:45, zone:0.38},
   medium:{str:1.0,  run:[1.1,1.9], rest:[1.5,2.2], start:60, zone:0.32},
-  big:   {str:1.35, run:[1.5,2.3], rest:[1.3,1.9], start:72, zone:0.27}
+  big:   {str:1.35, run:[1.5,2.3], rest:[1.3,1.9], start:72, zone:0.27},
+  trophy:{str:1.4,  run:[1.6,2.4], rest:[1.3,1.9], start:74, zone:0.28}
 };
 function relSize(id, len){ var r = RANGE[id]; return (len - r[0]) / (r[1] - r[0]); }
+function isTrophy(id, len){ return len >= TROPHY[id][0]; }
+function sizeWord(id, len){ var x = relSize(id, len); return isTrophy(id, len) ? "trophy" : x >= 0.75 ? "big" : x <= 0.25 ? "small" : "good"; }
+function trophyChance(){ return Math.min(0.10, 0.02 + 0.006 * (S.dry || 0)); } /* a trophy gets likelier the longer you go without one */
+function rollSize(id){
+  var r = RANGE[id];
+  if(Math.random() < trophyChance()){ r = TROPHY[id]; return Math.round(rnd(r[0], r[1])); }
+  return Math.round(r[0] + (r[1] - r[0]) * (Math.random() + Math.random()) / 2); /* middle sizes are the most common */
+}
+function easy(){ return !!S.easy; }
 function fightClass(id, len){
   var rel = relSize(id, len);
+  if(isTrophy(id, len)) return id === "wperch" || id === "yperch" ? "medium" : id === "shad" ? "big" : "trophy";
   if(id === "wperch" || id === "yperch") return rel > 0.8 ? "medium" : "small";
   if(id === "shad") return "medium";
   return rel > 0.6 ? "big" : "medium";
@@ -439,19 +542,25 @@ function sizeSea(){
   W.surf = Math.round(y0 + sc.wl*dh);
   W.floor = cur.spot.id === "channel" ? W.h - 14 : Math.min(W.h - 12, y0 + dh*0.9);
 }
+function column(){ var bot = cur.spot.id === "channel" ? W.h - 16 : Math.min(W.h - 16, W.bg.y0 + W.bg.dh*0.78); return {top:W.surf + 22, bot:bot}; }
 function zone(f){
-  var top = W.surf + 34, bot = cur.spot.id === "channel" ? W.h - 16 : Math.min(W.h - 16, W.bg.y0 + W.bg.dh*0.76), d = bot - top;
-  if(f.id === "eel") return {x0:24, x1:W.w-48, y0:W.floor-22, y1:W.floor-6};
-  if(f.id === "yperch" && cur.spot.id === "grass") return {x0:W.w*0.5, x1:W.w-48, y0:top+d*0.45, y1:bot};
-  return {x0:24, x1:W.w-48, y0:top+d*0.1, y1:top+d*0.85};
+  var c = column(), d = c.bot - c.top, b = BAND[cur.spot.id][f.id], right = W.w - 74;
+  if(f.id === "eel") return {x0:24, x1:right, y0:W.floor-20, y1:W.floor-6};
+  return {x0:f.id === "yperch" && cur.spot.id === "grass" ? W.w*0.45 : 24, x1:right, y0:c.top + d*b[0], y1:c.top + d*b[1]};
 }
-function newTarget(f){ var z = zone(f); f.tx = rnd(z.x0, z.x1); f.ty = rnd(z.y0, z.y1); }
+function depthOf(y){ var u = (y - W.surf) / Math.max(1, W.floor - W.surf); return u < 0.36 ? 0 : u < 0.68 ? 1 : 2; }
+var DEPTH_NAME = ["near the top", "in the middle", "near the bottom"];
+function newTarget(f){ /* shad and perch: the bigger the fish, the deeper it waits */
+  var z = zone(f), u = Math.random(), big = clamp(relSize(f.id, f.len), 0, 1);
+  if(BIGGER[f.id]) u = clamp(big + rnd(-0.3, 0.3), 0, 1);
+  f.tx = rnd(z.x0, z.x1); f.ty = z.y0 + (z.y1 - z.y0) * u;
+}
 function spawnOne(){
-  var id = pickFish(cur.spot), r = RANGE[id];
-  var f = {id:id, len:Math.round(rnd(r[0], r[1])), x:0, y:0, tx:0, ty:0, interest:0, wait:rnd(0.8,1.8), spook:0, bub:rnd(0.4,2.5)};
+  var id = pickFish(cur.spot);
+  var f = {id:id, len:rollSize(id), x:0, y:0, tx:0, ty:0, interest:0, wait:rnd(0.8,1.8), spook:0, bub:rnd(0.4,2.5)};
   newTarget(f); f.x = f.tx; f.y = f.ty; newTarget(f); return f;
 }
-function goSpot(id){
+function goSpot(id, letGo){
   cur = {spot:spotById(id)};
   $("waterH").textContent = cur.spot.name;
   $("waterDesc").textContent = cur.spot.desc;
@@ -459,8 +568,11 @@ function goSpot(id){
   sizeSea();
   W.fish = []; var n = (id === "channel" || id === "creek") ? 3 : 4; for(var i=0;i<n;i++) W.fish.push(spawnOne());
   W.state = "fishing"; W.bite = null; W.F = null; W.idle = 0; W.quiet = 0; W.hinted = false; W.jig = 0; W.ring = 0; W.speed = 0; W.drops = []; W.bubbles = [];
-  W.lure.x = W.target.x = W.w * 0.55; W.lure.y = W.target.y = W.surf + 60;
-  say("Move your line. Look for bubbles.");
+  W.lure.x = W.target.x = W.w * 0.55; W.lure.y = W.target.y = W.surf + 40; W.jump = null; W.lost = 0;
+  W.free = letGo ? {id:letGo.id, len:letGo.len, t:0} : null;
+  $("doneBtn2").hidden = trip.n < 5;
+  say(letGo ? "Bye, fish! Now try again. Big bubbles mean a big fish." : "Move your line up and down. Look for bubbles.");
+  if(letGo) splash();
   audio(); startSea();
 }
 function startSea(){ if(W.run) return; W.run = true; W.last = 0; requestAnimationFrame(frame); }
@@ -478,6 +590,8 @@ function moveToward(f, x, y, speed, stop, dt){
 }
 function step(dt){
   var L = W.lure, T = W.target, i, f;
+  if(W.free){ W.free.t += dt; if(W.free.t > 3) W.free = null; }
+  if(W.jump){ var jt = W.jump.t; W.jump.t += dt; if(jt < 0.95 && W.jump.t >= 0.95){ splash(); for(i=0;i<14;i++) W.drops.push({x:W.jump.x + W.jump.dir*70, y:W.surf, vx:rnd(-110,110), vy:rnd(-240,-90), life:0.7}); } }
   W.jig = Math.max(0, W.jig - dt); if(W.ring > 0){ W.ring += dt; if(W.ring > 0.7) W.ring = 0; }
   for(i=W.bubbles.length-1;i>=0;i--){ var b = W.bubbles[i]; b.y -= 34*dt; b.x += Math.sin(W.t*5 + b.p)*8*dt; if(b.y < W.surf + 3) W.bubbles.splice(i,1); }
   for(i=W.drops.length-1;i>=0;i--){ var d = W.drops[i]; d.vy += 520*dt; d.x += d.vx*dt; d.y += d.vy*dt; d.life -= dt; if(d.life <= 0) W.drops.splice(i,1); }
@@ -485,7 +599,7 @@ function step(dt){
   if(W.state !== "fight" && W.state !== "landed"){
     for(i=0;i<W.fish.length;i++){
       f = W.fish[i]; f.bub -= dt;
-      if(f.bub <= 0){ f.bub = rnd(2, 4.5); for(var k=0;k<3;k++) W.bubbles.push({x:f.x + rnd(-5,5), y:f.y - k*9, r:rnd(1.8,3.4), p:Math.random()*6}); }
+      if(f.bub <= 0){ f.bub = rnd(2, 4.5); var big = isTrophy(f.id, f.len) ? 2 : clamp((f.len - 7)/36, 0, 1); for(var k=0;k<(big > 1 ? 6 : 3);k++) W.bubbles.push({x:f.x + rnd(-5,5)*(1+big), y:f.y - k*(9+big*3), r:rnd(1.7,2.8)*(1+big*0.9), p:Math.random()*6}); }
       if(f === biter) continue;
       if(f.spook > 0){ f.spook -= dt; moveToward(f, f.tx, f.ty, 170, 0, dt); continue; }
       if(W.state === "fishing" && f.near){ continue; }
@@ -494,27 +608,32 @@ function step(dt){
   }
   if(W.state === "fishing"){
     var px = L.x, py = L.y;
-    T.x = clamp(T.x, 10, W.w-40); T.y = clamp(T.y, W.surf+12, W.floor);
+    T.x = clamp(T.x, 10, W.w-66); T.y = clamp(T.y, W.surf+12, W.floor);
     L.x += (T.x - L.x) * Math.min(1, dt*10); L.y += (T.y - L.y) * Math.min(1, dt*10);
     var sp = Math.sqrt((L.x-px)*(L.x-px) + (L.y-py)*(L.y-py)) / Math.max(dt, 0.001);
     W.speed = W.speed*0.8 + sp*0.2;
     var near = null, nd = 1e9;
-    for(i=0;i<W.fish.length;i++){ f = W.fish[i]; f.near = false; var dd = Math.sqrt((f.x-L.x)*(f.x-L.x) + (f.y-L.y)*(f.y-L.y)); if(dd < nd && f.spook <= 0){ nd = dd; near = f; } }
+    for(i=0;i<W.fish.length;i++){ f = W.fish[i]; f.near = false; var dx = f.x-L.x, dy = (f.y-L.y)*2.1, dd = Math.sqrt(dx*dx + dy*dy); /* depth counts double */ if(dd < nd && f.spook <= 0){ nd = dd; near = f; } }
     if(near && nd < 85 && W.speed < 150){
       near.near = true; near.interest += dt; W.quiet = 0; W.idle = 0;
       moveToward(near, L.x, L.y, 46, 12, dt);
       if(near.interest > near.wait){ W.state = "nib"; W.bite = {fish:near, fakes:Math.floor(Math.random()*4), next:0.3, said:false}; }
     } else if(near){ near.interest = Math.max(0, near.interest - dt*0.6); }
     W.idle += dt; W.quiet += dt;
-    if(W.idle > 5 && near){ var z = zone(near); near.tx = clamp(L.x, z.x0, z.x1); near.ty = clamp(L.y, z.y0, z.y1); W.idle = 2; }
-    if(W.quiet > 9 && !W.hinted){ W.hinted = true; say("Watch for bubbles. A fish is under them. Some stay near the bottom."); }
+    if(W.idle > 3){ /* a line that waits only draws in fish that live at this depth */
+      W.idle = 1; var pal = null, pd = 1e9;
+      for(i=0;i<W.fish.length;i++){ f = W.fish[i]; var z = zone(f), off = L.y < z.y0 ? z.y0 - L.y : (L.y > z.y1 ? L.y - z.y1 : 0); if(off < 26 && f.spook <= 0 && Math.abs(f.x - L.x) < pd){ pd = Math.abs(f.x - L.x); pal = f; } }
+      if(pal){ var pz = zone(pal); pal.tx = clamp(L.x, pz.x0, pz.x1); pal.ty = clamp(L.y, pz.y0, pz.y1); }
+      else if(W.quiet > 5 && near){ W.quiet = 0; say("No fish at this depth. Try " + (near.y > L.y ? "lower." : "higher.")); }
+    }
+    if(W.quiet > 9 && !W.hinted){ W.hinted = true; say("Watch for bubbles. A fish is under them."); }
   } else if(W.state === "nib"){
     W.bite.next -= dt;
     if(W.bite.next <= 0){
       if(W.bite.fakes > 0){
         W.bite.fakes--; W.bite.next = rnd(0.55, 1.45); W.jig = 0.22; buzz(18); tone(520, 0.05, "square", 0.05);
         if(!W.bite.said){ W.bite.said = true; say("A nibble. Wait for the big bite!"); }
-      } else { W.state = "strike"; W.win = 0.9; W.ring = 0.01; buzz([150,60,250]); splash(); tone(180, 0.3, "sawtooth", 0.12, 60); }
+      } else { W.state = "strike"; W.win = easy() ? 1.7 : 0.9; W.bite.depth = depthOf(W.lure.y); W.ring = 0.01; buzz([150,60,250]); splash(); tone(180, 0.3, "sawtooth", 0.12, 60); }
     }
   } else if(W.state === "strike"){
     W.win -= dt; if(W.win <= 0) missFish("Too late. It took the bait and left. Tap as soon as the line dives.");
@@ -529,13 +648,15 @@ function missFish(msg){
   W.bite = null; W.state = "gone"; W.pause = 1.6; say(msg);
 }
 function tapHook(){
-  if(W.state === "nib"){ shake(); tone(140, 0.2, "triangle", 0.1); missFish("Too soon! That was only a nibble. The fish swam off."); }
+  if(W.state === "nib" && easy()){ say("That was a nibble. Wait for the big bite!"); }
+  else if(W.state === "nib"){ shake(); tone(140, 0.2, "triangle", 0.1); missFish("Too soon! That was only a nibble. The fish swam off."); }
   else if(W.state === "strike") startFight();
 }
 function startFight(){
   var f = W.bite.fish, c = CLASS[fightClass(f.id, f.len)];
-  W.F = {fish:f, s:c, dist:c.start, phase:"run", pt:0.8, stamina:1, fx:W.lure.x, dir:Math.random()<0.5?-1:1, time:0, n:0.3, zc:0.5, zt:0.5, hot:0, reeled:0, runT:0};
-  W.state = "fight"; say("Hooked! Hold to reel. Keep the white bar in the green.");
+  if(easy()) c = {str:c.str*0.55, run:c.run, rest:[c.rest[0]+0.4, c.rest[1]+0.6], start:c.start*0.85, zone:Math.min(0.5, c.zone+0.14)};
+  W.F = {fish:f, depth:W.bite.depth, s:c, dist:c.start, phase:"run", pt:0.8, stamina:1, fx:W.lure.x, dir:Math.random()<0.5?-1:1, time:0, n:0.3, zc:0.5, zt:0.5, hot:0, reeled:0, runT:0};
+  W.state = "fight"; say(isTrophy(f.id, f.len) ? "Whoa! This one is HUGE! Keep the white bar in the green." : "Hooked! Hold to reel. Keep the white bar in the green.");
 }
 function hookY(){ return W.surf + 14 + clamp(W.F.dist,0,100)/100 * (W.h - W.surf - 46); }
 function fightStep(dt){
@@ -559,18 +680,20 @@ function fightStep(dt){
   if(F.fx < 40){ F.fx = 40; F.dir = 1; } if(F.fx > W.w-70){ F.fx = W.w-70; F.dir = -1; }
   W.lure.x = F.fx; W.lure.y = hookY();
   F.hot = F.n >= 0.97 ? F.hot + dt : 0;
-  if(F.hot > 0.5) return loseFish("Too tight! It shook the hook. Let go before the bar hits the top.");
+  if(F.hot > (easy() ? 1.4 : 0.5)) return loseFish("Too tight! It shook the hook. Let go before the bar hits the top.");
   if(F.dist >= 100) return loseFish("It ran off with all your line. Stay in the green to pull it in.");
   if(F.dist <= 0){
-    W.state = "landed"; cur.fish = F.fish.id; cur.len = F.fish.len;
+    W.state = "landed"; cur.fish = F.fish.id; cur.len = F.fish.len; cur.depth = F.depth; W.lost = 0;
+    W.jump = {id:F.fish.id, len:F.fish.len, x:clamp(W.lure.x, 190, W.w - 60), t:0, dir:W.lure.x > W.w*0.72 && W.w > 420 ? -1 : 1};
     for(var i=0;i<16;i++) W.drops.push({x:W.lure.x, y:W.surf, vx:rnd(-120,120), vy:rnd(-300,-120), life:0.8});
     buzz([60,40,60,40,120]); splash(); say("Got it!");
-    setTimeout(function(){ if(W.state === "landed"){ stopSea(); startQuiz(); } }, 750);
+    setTimeout(function(){ if(W.state === "landed"){ stopSea(); startQuiz(); } }, reduce ? 750 : 1350);
   }
 }
 function loseFish(msg){
   var i = W.fish.indexOf(W.F.fish); if(i >= 0) W.fish.splice(i, 1); W.fish.push(spawnOne());
-  W.F = null; W.bite = null; W.state = "gone"; W.pause = 2.2; shake(); buzz(200); tone(140, 0.3, "triangle", 0.12, 70); say(msg);
+  W.F = null; W.bite = null; W.state = "gone"; W.pause = 2.2; shake(); buzz(200); tone(140, 0.3, "triangle", 0.12, 70);
+  W.lost++; say(W.lost >= 2 && !easy() ? msg + " Want calmer fish? Turn on Easy mode." : msg);
 }
 
 /* ---------- drawing: painted scenes, with the boat, line and gauges on top ---------- */
@@ -591,6 +714,10 @@ function draw(){
   /* bubbles */
   cx.lineWidth = 1.5;
   for(i=0;i<W.bubbles.length;i++){ var b = W.bubbles[i]; cx.strokeStyle = "rgba(20,50,60,.25)"; cx.beginPath(); cx.arc(b.x, b.y+0.8, b.r, 0, 6.3); cx.stroke(); cx.strokeStyle = "rgba(255,255,255,.9)"; cx.beginPath(); cx.arc(b.x, b.y, b.r, 0, 6.3); cx.stroke(); }
+  /* the fish you just let go swims off */
+  if(W.free && !reduce){ var fr = W.free, fp = fr.t/3; drawFish(cx, fr.id, 170 + fp*(w*0.75), s + 26 + fp*fp*(h - s)*0.6, fishPx(fr.len), {flip:true, swim:0.75, t:fr.t, rate:13, rot:0.25*(1-fp), alpha:fp < 0.5 ? 1 : 1 - (fp-0.5)*2}); }
+  /* close to the boat, you start to see its shape */
+  if(W.state === "fight" && W.F.dist < 45){ var ff = W.F, sw = fishPx(ff.fish.len), fl = L.x > w*0.5; drawFish(cx, ff.fish.id, L.x + (fl ? -sw*0.45 : sw*0.45), L.y + 14, sw, {flip:fl, swim:0.8, t:ff.time, rate:ff.phase === "run" ? 20 : 9, rot:fl ? 0.15 : -0.15, shade:night ? "#050d16" : "#12323a", alpha:clamp((45 - ff.dist)/45, 0, 1)*0.6}); }
   /* boat and angler */
   var bob = reduce ? 0 : Math.sin(W.t*1.6)*2, fight = W.state === "fight", F = W.F;
   var bend = fight ? 8 + 20*F.n : (W.state === "strike" ? 14 : 0);
@@ -619,7 +746,9 @@ function draw(){
   }
   if(fight && F.phase === "run" && !reduce){ cx.fillStyle = "rgba(255,255,255,.6)"; for(i=0;i<4;i++){ cx.beginPath(); cx.arc(lx - F.dir*(10+i*9), ly - 6 - ((W.t*60 + i*13) % 22), 2.5, 0, 6.3); cx.fill(); } }
   cx.fillStyle = "rgba(255,255,255,.95)"; for(i=0;i<W.drops.length;i++){ cx.beginPath(); cx.arc(W.drops[i].x, W.drops[i].y, 3, 0, 6.3); cx.fill(); }
-  if(!fight) return;
+  /* it breaks the surface! */
+  if(W.jump && !reduce && W.jump.t < 1){ var J = W.jump, jp = J.t/0.95; if(jp < 1) drawFish(cx, J.id, J.x + J.dir*70*jp, s - Math.sin(jp*Math.PI)*Math.min(s*0.62, 105), fishPx(J.len)*1.25, {flip:J.dir > 0, flop:0.13*Math.sin(J.t*19), rot:J.dir*(jp - 0.5)*1.7}); }
+  if(!fight){ if(W.state !== "landed") drawDepth(); return; }
   /* fight gauges */
   cx.fillStyle = "rgba(0,0,0,.45)"; cx.fillRect(8, s + 12, 132, 34);
   cx.font = "700 12px Verdana, sans-serif"; cx.fillStyle = "#fff"; cx.textAlign = "left";
@@ -633,6 +762,23 @@ function draw(){
   cx.fillStyle = F.inZone ? "#5fd072" : "#3f9a50"; cx.fillRect(bx0, by0 + bh*(1-zt), bw, bh*(zt-zb));
   cx.fillStyle = "#ff6a5e"; cx.fillRect(bx0, by0, bw, 5);
   cx.fillStyle = "#fff"; cx.strokeStyle = "#1d2a33"; cx.lineWidth = 1; cx.fillRect(bx0 - 6, by0 + bh*(1-F.n) - 3, bw + 12, 6); cx.strokeRect(bx0 - 6, by0 + bh*(1-F.n) - 3, bw + 12, 6);
+}
+
+function fishPx(len){ return 26 + len*2.5; }
+/* the depth strip: where your line is, and who waits where. A fish you have caught here shows its picture */
+function drawDepth(){
+  var w = W.w, x = w - 13, y0 = W.surf + 6, y1 = W.floor, d = depthOf(W.lure.y), i, hh = y1 - y0;
+  var cuts = [0, 0.36, 0.68, 1];
+  cx.fillStyle = "rgba(0,0,0,.42)"; cx.fillRect(w - 54, W.surf + 2, 54, W.h - W.surf);
+  for(i=0;i<3;i++){ cx.fillStyle = i === d ? "#f4c430" : "rgba(255,255,255,.38)"; cx.fillRect(x, y0 + hh*cuts[i] + 1, 7, hh*(cuts[i+1]-cuts[i]) - 3); }
+  var c = column(), dd = c.bot - c.top, ids = Object.keys(BAND[cur.spot.id]), seen = S.seen[cur.spot.id] || [];
+  ids.forEach(function(id){
+    var b = BAND[cur.spot.id][id], y = id === "eel" ? W.floor - 10 : c.top + dd*(b[0]+b[1])/2, im = FI[id];
+    if(seen.indexOf(id) >= 0 && im && im.ok) cx.drawImage(im, w - 52, y - 17*im.height/im.width, 34, 34*im.height/im.width);
+    else { cx.fillStyle = "rgba(255,255,255,.92)"; cx.beginPath(); cx.arc(w - 34, y, 10, 0, 6.3); cx.fill(); cx.fillStyle = "#1d2a33"; cx.font = "700 14px Verdana, sans-serif"; cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillText("?", w - 34, y + 1); cx.textBaseline = "alphabetic"; }
+  });
+  var ly = clamp(W.lure.y, y0, y1);
+  cx.fillStyle = "#d8342c"; cx.strokeStyle = "#fff"; cx.lineWidth = 1.5; cx.beginPath(); cx.moveTo(x + 1, ly); cx.lineTo(x - 9, ly - 6); cx.lineTo(x - 9, ly + 6); cx.closePath(); cx.fill(); cx.stroke();
 }
 
 /* ---------- input ---------- */
@@ -663,11 +809,12 @@ document.addEventListener("keyup", function(e){ if(e.key === " " || e.code === "
 window.addEventListener("resize", function(){ if(W.run){ sizeSea(); W.fish.forEach(newTarget); } });
 function startQuiz(){
   cur.tries = 0;
-  var qb = $("quizFish"); qb.innerHTML = '<div class="rays"></div>' + fishSVG(cur.fish);
+  var qb = $("quizFish"); qb.innerHTML = '<div class="rays"></div>'; liveFish(qb, cur.fish, "The fish you caught", "flop");
   qb.classList.remove("cele"); void qb.offsetWidth; qb.classList.add("cele");
-  $("quizSize").textContent = "It is " + cur.len + " inches long." + (relSize(cur.fish, cur.len) >= 0.8 ? " That is a big one!" : "");
+  $("quizSize").textContent = "It is " + cur.len + " inches long. " + {trophy:"That is a TROPHY fish!", big:"That is a big one!", good:"That is a good size.", small:"That is a small one."}[sizeWord(cur.fish, cur.len)];
+  $("quizH").textContent = isTrophy(cur.fish, cur.len) ? "You caught a trophy!" : "You caught a fish!";
   $("quizSay").textContent = "What kind of fish is it?";
-  fanfare();
+  fanfare(); if(isTrophy(cur.fish, cur.len)){ [784,988,1175,1568].forEach(function(f,i){ tone(f, 0.3, "triangle", 0.14, 0, 0.75 + i*0.13); }); buzz([80,60,80,60,300]); }
   $("quizNext").hidden = true;
   clearSel(); P.down = false; keyHold = false;
   var box = $("choices"); box.innerHTML = ""; box.classList.add("wait"); setTimeout(function(){ box.classList.remove("wait"); }, 700);
@@ -707,6 +854,8 @@ function record(){
   var id = cur.fish, e = S.log[id] || (S.log[id] = {n:0, spots:{}});
   cur.storyIdx = e.n % FISH[id].stories.length;
   cur.isBest = e.n > 0 && cur.len > (e.best || 0); e.best = Math.max(e.best || 0, cur.len || 0);
+  cur.trophy = isTrophy(id, cur.len); if(cur.trophy){ e.tro = (e.tro || 0) + 1; S.dry = 0; trip.tro = (trip.tro || 0) + 1; } else S.dry = (S.dry || 0) + 1;
+  if(!trip.big || cur.len > trip.big.len) trip.big = {id:id, len:cur.len};
   e.n++; e.spots[cur.spot.id] = (e.spots[cur.spot.id] || 0) + 1;
   var seen = S.seen[cur.spot.id] || (S.seen[cur.spot.id] = []);
   if(seen.indexOf(id) < 0) seen.push(id);
@@ -717,7 +866,13 @@ function record(){
 function showCard(){
   var f = FISH[cur.fish];
   $("cardH").textContent = f.name;
-  $("cardFish").innerHTML = fishSVG(cur.fish, f.name);
+  $("cardFish").innerHTML = ""; liveFish($("cardFish"), cur.fish, f.name, "swim");
+  $("cardBadge").hidden = !cur.trophy; $("cardBadge").innerHTML = RIBBON + "Trophy fish";
+  var m = '<img src="fish/' + cur.fish + '.webp" alt="" style="width:' + (cur.len/60*100) + '%">'; for(var i=0;i<5;i++) m += '<i style="left:' + i*20 + '%">' + (i ? i + (i === 1 ? " foot" : " feet") : "") + '</i>';
+  $("cardMeasure").innerHTML = m;
+  $("cardBigger").textContent = cur.fish === "eel" && cur.len >= 30 ? "An eel this long is a female. Males only grow to about 2 feet." : (BIGGER[cur.fish] ? BIGGER[cur.fish] + " " : "") + "Want a bigger one? Look for big bubbles.";
+  var dn = (DEPTH[cur.spot.id] || {})[cur.fish];
+  $("cardDepth").textContent = "It bit " + DEPTH_NAME[cur.depth || 0] + "." + (dn ? " " + dn : "");
   $("cardTell").textContent = f.tell;
   $("cardSize").textContent = "This one was " + cur.len + " inches long. " + (cur.isBest ? "Your biggest yet! " : "") + f.size;
   $("cardWhy").textContent = WHY[cur.spot.id][cur.fish];
@@ -726,9 +881,10 @@ function showCard(){
   show("card");
 }
 function renderLog(){
-  var met = ORDER.filter(caught).length;
+  var met = ORDER.filter(caught).length, tro = ORDER.filter(function(k){ return S.log[k] && S.log[k].tro; }).length;
   $("logLead").textContent = met === 5 ? "You have met all 5 kinds of fish. Catch them again to unlock more true stories."
     : "You have met " + met + " of 5 kinds of fish. Fish in new spots to find the rest.";
+  $("logLead").textContent += " Trophies: " + tro + " of 5.";
   var box = $("log"); box.innerHTML = "";
   ORDER.forEach(function(id){
     var f = FISH[id], e = S.log[id], d = document.createElement("div"); d.className = "entry";
@@ -739,11 +895,12 @@ function renderLog(){
       var places = Object.keys(e.spots).map(function(s){ return '<span class="tag where">'+spotById(s).name+'</span>'; }).join(" ");
       var st = f.stories.slice(0, Math.min(e.n, f.stories.length)).map(function(s){ return "<li>"+s+"</li>"; }).join("");
       var left = f.stories.length - Math.min(e.n, f.stories.length);
-      d.innerHTML = '<div class="pic">'+fishSVG(id, f.name)+'</div><div class="body"><h3>'+f.name+' <span class="lead" style="font-family:var(--body);font-size:16px;font-weight:400">caught '+e.n+(e.n===1?" time":" times")+(e.best ? ", biggest "+e.best+" inches" : "")+'</span></h3>'+
-        '<p>'+f.tell+'</p><p class="lead">'+f.travel+'</p><div class="row" style="gap:6px"><span class="label">Caught at</span> '+places+'</div>'+
+      d.innerHTML = '<div class="pic"></div><div class="body"><h3>'+f.name+' <span class="lead" style="font-family:var(--body);font-size:16px;font-weight:400">caught '+e.n+(e.n===1?" time":" times")+(e.best ? ", biggest "+e.best+" inches" : "")+'</span></h3>'+
+        '<span class="badge'+(e.tro ? '">'+RIBBON+'Trophy caught' : ' off">'+RIBBON+'No trophy yet. A trophy is '+TROPHY[id][0]+' inches or more.')+'</span><p>'+f.tell+'</p><p class="lead">'+f.travel+'</p><div class="row" style="gap:6px"><span class="label">Caught at</span> '+places+'</div>'+
         '<div><span class="label">True stories</span><ul>'+st+'</ul>'+(left ? '<p class="lead">'+left+' more to unlock. Catch it again.</p>' : '')+'</div></div>';
     }
     box.appendChild(d);
+    if(e) liveFish(d.querySelector(".pic"), id, f.name, "log");
   });
   show("log");
 }
@@ -753,6 +910,7 @@ function renderDone(){
   $("doneSum").innerHTML = "<p>You caught <b>"+trip.n+" fish</b> and let every one go.</p>"+
     "<p>You met <b>"+kinds+" of 5</b> kinds: "+names+".</p>"+
     "<p>You named <b>"+trip.first+"</b> of them on the first look.</p>"+
+    (trip.big ? "<p>Your longest fish was "+article(FISH[trip.big.id].name)+", <b>"+trip.big.len+" inches</b>."+(trip.tro ? " You caught <b>"+trip.tro+(trip.tro === 1 ? " trophy" : " trophies")+"</b>!" : "")+"</p>" : "")+
     (kinds < 5 ? "<p>Some fish are still out there. Try a spot you have not fished yet.</p>" : "<p>You found every kind of fish in this part of the Bay.</p>");
   show("done");
 }
@@ -1017,7 +1175,11 @@ if($("fishHere")) $("fishHere").addEventListener("click", function(){ if(HB.near
 $("backBtn").addEventListener("click", renderPick);
 $("sndBtn").addEventListener("click", function(){ soundOn = !soundOn; this.textContent = "Sound: " + (soundOn ? "on" : "off"); this.setAttribute("aria-pressed", soundOn ? "true" : "false"); if(soundOn) audio(); });
 $("quizNext").addEventListener("click", showCard);
-$("release").addEventListener("click", renderPick);
+$("release").addEventListener("click", function(){ goSpot(cur.spot.id, {id:cur.fish, len:cur.len}); });
+$("doneBtn2").addEventListener("click", renderDone);
+function easyLabel(){ var bs = document.querySelectorAll(".easyBtn"); for(var i=0;i<bs.length;i++){ bs[i].textContent = "Easy mode: " + (easy() ? "on" : "off"); bs[i].setAttribute("aria-pressed", easy() ? "true" : "false"); } }
+[].forEach.call(document.querySelectorAll(".easyBtn"), function(b){ b.addEventListener("click", function(){ S.easy = !S.easy; save(); easyLabel(); }); });
+easyLabel();
 $("logBtn").addEventListener("click", renderLog);
 $("logBack").addEventListener("click", function(){ if(lastView==="pick") renderPick(); else if(lastView==="water") goSpot(cur.spot.id); else show(lastView); });
 $("doneBtn").addEventListener("click", renderDone);
